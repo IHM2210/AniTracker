@@ -1,0 +1,168 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<h1>Statistics</h1>
+<div class="collection_overview">
+    <div class="collection_overview_card">
+        <h3>Total Anime</h3>
+        <p class="count-up" data-target="{{ total_anime }}">0</p>
+    </div>
+    <div class="collection_overview_card">
+        <h3>Total Movies</h3> 
+        <p class="count-up" data-target="{{ total_media_movies }}">0</p>
+    </div>
+    <div class="collection_overview_card">
+        <h3>Total Series</h3>
+        <p class="count-up" data-target="{{ total_media_series }}">0</p>
+    </div>
+    <div class="collection_overview_card">
+        <h3>Total Watchlist Items</h3>
+        <p class="count-up" data-target="{{ total_watchlist_items }}">0</p>
+    </div>
+</div>
+<div class="stats-row">
+    <div class="progress-section">
+        <h2>Watchlist Progress</h2>
+        <div class="progress-item">
+            <h3>Watching ({{ currently_watching }})</h3>
+            <div class="progress-bar">
+                <div class="progress" data-target="{{ watching_progress }}"></div>
+            </div>
+        </div>
+        <div class="progress-item">
+            <h3>Completed ({{ completed_watchlist_items }})</h3>
+            <div class="progress-bar">
+                <div class="progress" data-target="{{ completed_percentage }}"></div>
+            </div>
+        </div>
+        <div class="progress-item">
+            <h3>Plan to Watch ({{ plan_to_watch }})</h3>
+            <div class="progress-bar">
+                <div class="progress" data-target="{{ plan_to_watch_percentage }}"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="progress-section">
+        <h2>Average Scores</h2>
+        <div class="progress-item">
+            <h3>Overall Average Score ({{ (average_score) | round(1) }})</h3>
+            <div class="progress-bar">
+                <div class="progress" data-target="{{ average_score*10 }}"></div>
+            </div>
+        </div>
+        <div class="progress-item">
+            <h3>Average Anime Score ({{ (average_score_anime) | round(1) }})</h3>
+            <div class="progress-bar">
+                <div class="progress" data-target="{{ average_score_anime*10 }}"></div>
+            </div>
+        </div>
+        <div class="progress-item">
+            <h3>Average Series Score ({{ (average_score_media) | round(1) }})</h3>
+            <div class="progress-bar">
+                <div class="progress" data-target="{{ average_score_media*10 }}"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="stats-row">
+    <div class="progress-section">
+        <h2>Episodes Statistics</h2>
+
+        <div class="progress-item">
+            <h3>Total Anime Episodes Watched ({{ total_episodes_watched_anime }})</h3>
+            <div class="progress-bar">
+                <div class="progress" data-target="{{ total_episodes_watched_anime/total_episodes_anime * 100 if total_episodes_watched_anime > 0 else 0 }}"></div>
+            </div>
+        </div>
+        <div class="progress-item">
+            <h3>Total Anime Episodes ({{ (total_episodes_anime/total_episodes * 100) | round(1) if total_episodes_anime > 0 else 0 }}% of total episodes)</h3>
+            <div class="progress-bar">
+                <div class="progress" data-target="{{ total_episodes_anime/total_episodes * 100 if total_episodes_anime > 0 else 0 }}"></div>
+            </div>
+        </div>
+
+        <div class="progress-item">
+            <h3>Total Series Episodes Watched ({{ total_episodes_watched_series }})</h3>
+            <div class="progress-bar">
+                <div class="progress" data-target="{{ total_episodes_watched_series/total_episodes_series * 100 if total_episodes_series > 0 else 0 }}"></div>
+            </div>
+        </div>
+        <div class="progress-item">
+            <h3>Total Series Episodes ({{ (total_episodes_series/total_episodes * 100) | round(1) if total_episodes_series > 0 else 0 }}% of total episodes)</h3>
+            <div class="progress-bar">
+                <div class="progress" data-target="{{ total_episodes_watched_series/total_episodes_series * 100 if total_episodes_watched_series > 0 else 0 }}"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="progress-section">
+        <h2>Genre Distribution</h2>
+        {% for genre in genres %}
+            <div class="progress-item">
+                <h3>{{ genre.name }} ({{ genre.total_count }})</h3>
+                <div class="progress-bar">
+                    <div class="progress" data-target="{{ (genre.total_count/most_popular_genre_count * 100) | round(1) if most_popular_genre_count > 0 else 0 }}"></div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<h2 class="extras-heading">Extras</h2>
+<div class="stats-row2">
+    
+    <div class="progress-section">
+        <h2>Most Episodes</h2>
+        <img src="{{ most_episodes.image_url }}" alt="{{ most_episodes.title }}" style="width: 70%; border-radius: 12px;">
+        <h3> {{ most_episodes.title }}</h3>
+        <p>Total Episodes: {{ most_episodes.total_episodes }}</p>
+    </div>
+    <div class="progress-section">
+        <h2>Genre Distribution</h2>
+        <div class="chart-container">
+            <canvas id="genreChart"></canvas>
+        </div>
+        <script>
+            const genreLabels = {{ all_genre_labels | tojson }};
+            const genreCounts = {{ all_genre_counts | tojson}};
+            const ctx = document.getElementById('genreChart');
+
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: genreLabels,
+                    datasets: [{
+                        data: genreCounts, 
+                        backgroundColor: [
+                            '#bc63e3',
+                            '#8e5ac7',
+                            '#65409f',
+                            '#45405f',
+                            '#c6b5ff',
+                            '#a17bd1'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#22232e'
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                color: '#d0cfdb'
+                            }
+                        }
+                    }
+                }
+            });
+        </script>
+    </div>
+</div>
+{% endblock %}

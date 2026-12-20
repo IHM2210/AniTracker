@@ -1,0 +1,154 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="dashboard-header">
+    <div class="dashboard-welcome">
+        <h1>Welcome back to AniTracker!</h1>
+        <p>Your watching journey, all in one place.</p>
+    </div>
+
+    <div class="dashboard-actions">
+        <a href="{{ url_for('add_anime') }}" class="add-anime-button">
+            + Add Anime
+        </a>
+
+        <a href="{{ url_for('add_media') }}" class="add-media-button">
+            Add Media
+        </a>
+
+        <a href="{{ url_for('watchlist') }}" class="watchlist-button">
+            Watchlist
+        </a>
+    </div>
+</div>
+
+<div class="continue-watching-section">
+    <div class="continue-watching-heading">
+        <h2>Continue Watching</h2>
+        <a href="{{ url_for('watchlist') }}">View all →</a>
+    </div>
+
+    <div class="continue-watching-grid">
+        {% if continue_watching %}
+            {% for item in continue_watching %}
+                {% if item.category == 'Anime' %}
+                    <a href="{{ url_for('anime_details', anime_id=item.id) }}">
+                {% else %}
+                    <a href="{{ url_for('media_details', media_id=item.id)}}">
+                {% endif %}
+                    <div class="continue-watching-card">
+                        <img src="{{ item.image_url }}" alt="{{ item.title }}">
+                        <h4>{{ item.title }}</h4>
+                        <p>{{ item.episodes_watched }}/{{ item.total_episodes }}</p>
+
+                        <div class="progress-bar">
+                            <div class="progress"
+                                data-target="{% if item.total_episodes and item.total_episodes > 0 and item.episodes_watched is not none %}
+                                                {{ ((item.episodes_watched / item.total_episodes) * 100) | round(1) }}
+                                            {% else %}
+                                                0
+                                            {% endif %}">
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        
+        {% else %}
+            <p class="empty">
+                Nothing currently being watched. Pick something from your watchlist!
+            </p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="collection-section">
+    <h2>Your Collection</h2>
+
+    <div class="collection-grid">
+
+        <a href="{{ url_for('anime_list') }}" class="collection-card">
+            <div class="collection-card-info">
+                <h3>Anime Library</h3>
+                <p>Explore your anime collection.</p>
+                <span>Browse Anime →</span>
+            </div>
+        </a>
+
+        <a href="{{ url_for('media_list') }}" class="collection-card">
+            <div class="collection-card-info">
+                <h3>Media Library</h3>
+                <p>Explore your movies and series.</p>
+                <span>Browse Media →</span>
+            </div>
+        </a>
+
+    </div>
+</div>
+
+<div class="recently-added-section">
+    <h2>Recently Added</h2>
+    <div class="recently-added-grid">
+
+        {% if recently_added %}
+            {% for item in recently_added %}
+                {% if item.category == 'Anime' %}
+                    <a href="{{ url_for('anime_details', anime_id=item.id) }}">
+                {% else %}
+                    <a href="{{ url_for('media_details', media_id=item.id)}}">
+                {% endif %}
+
+                    <div class="recently-added-card">
+                        <img src="{{ item.image_url }}" alt="{{ item.title }}">
+                        <h4>{{ item.title }}</h4>
+                    </div>
+                </a>
+            {% endfor %}
+        {% else %}
+            <p class="empty">
+                Nothing recently added. Add something through the Anime and Media pages!
+            </p>
+        {% endif %}
+            
+    </div>
+</div>
+
+<div class="top-picks-section">
+    <h2>Your Top Picks</h2>
+    <div class="top-picks-grid">
+
+        {% if top_picks %}
+            {% for item in top_picks %}
+                {% if item.category == 'Anime' %}
+                    <a href="{{ url_for('anime_details', anime_id=item.id) }}">
+                {% else %}
+                    <a href="{{ url_for('media_details', media_id=item.id)}}">
+                {% endif %}
+
+                    <div class="top-picks-card">
+                        <div class="top-picks-image-container">
+                            <img src="{{ item.image_url }}" alt="{{ item.title }}">
+
+                            <span class="dashboard-rating
+                                {% if item.score >= 8 %}high-rating
+                                {% elif item.score >= 5 %}mid-rating
+                                {% else %}low-rating{% endif %}">
+                                {{ item.score }}
+                            </span>
+                        </div>
+
+                        <h4>{{ item.title }}</h4>
+                    </div>
+                </a>
+            {% endfor %}
+        {% else %}
+            <p class="empty">
+                Nothing in your top picks. Rate something!
+            </p>
+        {% endif %}
+    </div>
+</div>
+
+
+{% endblock %}

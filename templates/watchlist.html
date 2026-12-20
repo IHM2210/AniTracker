@@ -1,0 +1,350 @@
+{% extends "layout.html" %}
+{% block content %}
+
+    <h1>Watchlist</h1>
+
+    <div class="watchlist-controls">
+
+        <form method="GET" action="{{ url_for('watchlist') }}" class="search-group">
+            <input
+                type="text"
+                name="search"
+                placeholder="Search watchlist..."
+                value="{{ search }}"
+                autocomplete="off"
+            >
+            <button type="submit">Search</button>
+
+            <!-- Preserve sorting when searching -->
+            <input type="hidden" name="sort" value="{{ sort }}">
+            <input type="hidden" name="order" value="{{ direction }}">
+        </form>
+    </div>
+
+    <form method="GET" action="{{ url_for('watchlist') }}" class="sort-form">
+
+        <div class="sort-group">
+            <label for="sort">Sort by</label>
+            <select name="sort" id="sort" class="sort-select" onchange="this.form.submit()">
+                <option value="title" {% if sort == "title" %}selected{% endif %}>Title</option>
+                <option value="score" {% if sort == "score" %}selected{% endif %}>Rating</option>
+                <option value="total_episodes" {% if sort == "total_episodes" %}selected{% endif %}>Total Episodes</option>
+                <option value="status" {% if sort == "status" %}selected{% endif %}>Status</option>
+                <option value="episodes_watched" {% if sort == "episodes_watched" %}selected{% endif %}>Episodes Watched</option>
+            </select>
+        </div>
+
+        <div class="sort-group">
+            <label for="order">Order</label>
+            <select name="order" id="order" class="sort-select" onchange="this.form.submit()">
+                <option value="asc" {% if direction == "asc" %}selected{% endif %}>Ascending</option>
+                <option value="desc" {% if direction == "desc" %}selected{% endif %}>Descending</option>
+            </select>
+        </div>
+
+        <input type="hidden" name="search" value="{{ search }}">
+    </form>
+
+    <h3>Currently Watching</h3>
+    <div class="watchlist-grid">
+        {% for item in watchlist_items %}
+            {% if item.status == "Watching" or item.status == "Plan to Watch" or item.status == "On Hold" %}
+                <div class="anime-card"
+                    {% if item.media_type == 'Movie' or item.media_type == 'Series' %}
+                        data-url="{{ url_for('media_details', media_id=item.id) }}"
+                    {% else %}
+                        data-url="{{ url_for('anime_details', anime_id=item.id) }}"
+                    {% endif %}
+                    onclick="window.location.href = this.dataset.url;">
+                    <div class="anime-image">
+                        <img src="{{ item.image_url }}" alt="{{ item.title }}">
+
+                        {% if item.score is not none %}
+                            {% if item.score >= 8 %}
+                                <div class="watchlist-rating high-rating">{{ item.score }}</div>
+                            {% elif item.score >= 5 %}
+                                <div class="watchlist-rating mid-rating">{{ item.score }}</div>
+                            {% else %}
+                                <div class="watchlist-rating low-rating">{{ item.score }}</div>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    <h3>{{ item.title }}</h3>
+                    <p>{{ item.media_type }}</p>
+                    {% if item.media_type != 'Movie' %}
+                        <p>{{ item.episodes_watched }} / {{ item.total_episodes }} episodes</p>
+                        {% if item.status != "Completed" %}
+                            <form method="POST"
+                                {% if item.media_type == 'Movie' or item.media_type == 'Series' %}
+                                    action="{{ url_for('update_media_watched_episodes', media_id=item.id) }}"
+                                {% else %}
+                                    action="{{ url_for('update_watched_episodes', anime_id=item.id) }}"
+                                {% endif %}
+                                onclick="event.stopPropagation()">
+
+                                <button type="submit" name="change" value="-1"
+                                        class="watched-episodes-buttons">
+                                    -
+                                </button>
+
+                                <button type="submit" name="change" value="1"
+                                        class="watched-episodes-buttons">
+                                    +
+                                </button>
+
+                            </form>
+                            <form method="POST"
+                                {% if item.media_type == 'Movie' or item.media_type == 'Series' %}
+                                    action="{{ url_for('update_media_watchlist_status', media_id=item.id) }}"
+                                {% else %}
+                                    action="{{ url_for('update_watchlist_status', anime_id=item.id) }}"
+                                {% endif %}
+                                onclick="event.stopPropagation()"
+                                class="watchlist-status-form">
+
+                                <select name="status" onchange="this.form.submit()">
+                                    <option value="Plan to Watch" {% if item.status == "Plan to Watch" %}selected{% endif %}>Plan to Watch</option>
+                                    <option value="Watching" {% if item.status == "Watching" %}selected{% endif %}>Watching</option>
+                                    <option value="On Hold" {% if item.status == "On Hold" %}selected{% endif %}>On Hold</option>
+                                    <option value="Dropped" {% if item.status == "Dropped" %}selected{% endif %}>Dropped</option>
+                                </select>
+                            </form>
+                        {% endif %}
+                    {% endif %}
+                    <p class="watchlist-status-text">Status: {{ item.status }}</p>
+                    {% if item.status == "Completed" %}
+                        <form method="POST" 
+                        {% if item.media_type == 'Movie' or item.media_type == 'Series' %}
+                            action="{{ url_for('update_media_watchlist_status', media_id=item.id) }}"
+                        {% else %}
+                        action="{{ url_for('update_watchlist_status', anime_id=item.id) }}"
+                        {% endif %}
+                            onclick="event.stopPropagation()">
+
+                            <button type="submit" name="status" value="Plan to Watch"
+                                    class="watchlist-status-buttons">
+                                Watch Again
+                            </button>
+                        </form>
+                    {% else %}
+                        <form method="POST" 
+                            {% if item.media_type == 'Movie' or item.media_type == 'Series' %}
+                                action="{{ url_for('finish_media_watchlist', media_id=item.id) }}"
+                            {% else %}
+                                action="{{ url_for('finish_watchlist', anime_id=item.id) }}"
+                            {% endif %}
+                            onclick="event.stopPropagation()">
+
+                            <button type="submit" class="remove-watchlist-button">
+                                Finish
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+        <br>
+    </div>
+
+    <h3>Dropped</h3>
+    <div class="watchlist-grid">
+        {% for item in watchlist_items %}
+            {% if item.status == "Dropped" %}
+                <div class="anime-card"
+                    {% if item.media_type == 'Movie' or item.media_type == 'Series' %}
+                        data-url="{{ url_for('media_details', media_id=item.id) }}"
+                    {% else %}
+                        data-url="{{ url_for('anime_details', anime_id=item.id) }}"
+                    {% endif %}
+                    onclick="window.location.href = this.dataset.url;">
+                    <div class="anime-image">
+                        <img src="{{ item.image_url }}" alt="{{ item.title }}">
+
+                        {% if item.score is not none %}
+                            {% if item.score >= 8 %}
+                                <div class="watchlist-rating high-rating">{{ item.score }}</div>
+                            {% elif item.score >= 5 %}
+                                <div class="watchlist-rating mid-rating">{{ item.score }}</div>
+                            {% else %}
+                                <div class="watchlist-rating low-rating">{{ item.score }}</div>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    <h3>{{ item.title }}</h3>
+                    <p>{{ item.media_type }}</p>
+                    {% if item.media_type != 'Movie' %}
+                        <p>{{ item.episodes_watched }} / {{ item.total_episodes }} episodes</p>
+                        {% if item.status != "Completed" %}
+                            <form method="POST"
+                                {% if item.media_type == 'Movie' or item.media_type == 'Series' %}
+                                    action="{{ url_for('update_media_watched_episodes', media_id=item.id) }}"
+                                {% else %}
+                                    action="{{ url_for('update_watched_episodes', anime_id=item.id) }}"
+                                {% endif %}
+                                onclick="event.stopPropagation()">
+
+                                <button type="submit" name="change" value="-1"
+                                        class="watched-episodes-buttons">
+                                    -
+                                </button>
+
+                                <button type="submit" name="change" value="1"
+                                        class="watched-episodes-buttons">
+                                    +
+                                </button>
+
+                            </form>
+                            <form method="POST"
+                                {% if item.media_type == 'Movie' or item.media_type == 'Series' %}
+                                    action="{{ url_for('update_media_watchlist_status', media_id=item.id) }}"
+                                {% else %}
+                                    action="{{ url_for('update_watchlist_status', anime_id=item.id) }}"
+                                {% endif %}
+                                onclick="event.stopPropagation()"
+                                class="watchlist-status-form">
+
+                                <select name="status" onchange="this.form.submit()">
+                                    <option value="Plan to Watch" {% if item.status == "Plan to Watch" %}selected{% endif %}>Plan to Watch</option>
+                                    <option value="Watching" {% if item.status == "Watching" %}selected{% endif %}>Watching</option>
+                                    <option value="On Hold" {% if item.status == "On Hold" %}selected{% endif %}>On Hold</option>
+                                    <option value="Dropped" {% if item.status == "Dropped" %}selected{% endif %}>Dropped</option>
+                                </select>
+                            </form>
+                        {% endif %}
+                    {% endif %}
+                    <p class="watchlist-status-text">Status: {{ item.status }}</p>
+                    {% if item.status == "Completed" %}
+                        <form method="POST" 
+                        {% if item.media_type == 'Movie' or item.media_type == 'Series' %}
+                            action="{{ url_for('update_media_watchlist_status', media_id=item.id) }}"
+                        {% else %}
+                        action="{{ url_for('update_watchlist_status', anime_id=item.id) }}"
+                        {% endif %}
+                            onclick="event.stopPropagation()">
+
+                            <button type="submit" name="status" value="Plan to Watch"
+                                    class="watchlist-status-buttons">
+                                Watch Again
+                            </button>
+                        </form>
+                    {% else %}
+                        <form method="POST" 
+                            {% if item.media_type == 'Movie' or item.media_type == 'Series' %}
+                                action="{{ url_for('finish_media_watchlist', media_id=item.id) }}"
+                            {% else %}
+                                action="{{ url_for('finish_watchlist', anime_id=item.id) }}"
+                            {% endif %}
+                            onclick="event.stopPropagation()">
+
+                            <button type="submit" class="remove-watchlist-button">
+                                Finish
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+        <br>
+    </div>
+
+    <h3>Completed ({{ completed_count }})</h3>
+    <div class="watchlist-grid">
+        {% for item in watchlist_items %}
+            {% if item.status == "Completed" %}
+                <div class="anime-card"
+                    {% if item.media_type == 'Movie' or item.media_type == 'Series' %}
+                        data-url="{{ url_for('media_details', media_id=item.id) }}"
+                    {% else %}
+                        data-url="{{ url_for('anime_details', anime_id=item.id) }}"
+                    {% endif %}
+                    onclick="window.location.href = this.dataset.url;">
+                    <div class="anime-image">
+                        <img src="{{ item.image_url }}" alt="{{ item.title }}">
+
+                        {% if item.score is not none %}
+                            {% if item.score >= 8 %}
+                                <div class="watchlist-rating high-rating">{{ item.score }}</div>
+                            {% elif item.score >= 5 %}
+                                <div class="watchlist-rating mid-rating">{{ item.score }}</div>
+                            {% else %}
+                                <div class="watchlist-rating low-rating">{{ item.score }}</div>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    <h3>{{ item.title }}</h3>
+                    <p>{{ item.media_type }}</p>
+                    {% if item.media_type != 'Movie' %}
+                        <p>{{ item.episodes_watched }} / {{ item.total_episodes }} episodes</p>
+                        {% if item.status != "Completed" %}
+                            <form method="POST"
+                                {% if item.media_type == 'Movie' or item.media_type == 'Series' %}
+                                    action="{{ url_for('update_media_watched_episodes', media_id=item.id) }}"
+                                {% else %}
+                                    action="{{ url_for('update_watched_episodes', anime_id=item.id) }}"
+                                {% endif %}
+                                onclick="event.stopPropagation()">
+
+                                <button type="submit" name="change" value="-1"
+                                        class="watched-episodes-buttons">
+                                    -
+                                </button>
+
+                                <button type="submit" name="change" value="1"
+                                        class="watched-episodes-buttons">
+                                    +
+                                </button>
+
+                            </form>
+                            <form method="POST"
+                                {% if item.media_type == 'Movie' or item.media_type == 'Series' %}
+                                    action="{{ url_for('update_media_watchlist_status', media_id=item.id) }}"
+                                {% else %}
+                                    action="{{ url_for('update_watchlist_status', anime_id=item.id) }}"
+                                {% endif %}
+                                onclick="event.stopPropagation()"
+                                class="watchlist-status-form">
+
+                                <select name="status" onchange="this.form.submit()">
+                                    <option value="Plan to Watch" {% if item.status == "Plan to Watch" %}selected{% endif %}>Plan to Watch</option>
+                                    <option value="Watching" {% if item.status == "Watching" %}selected{% endif %}>Watching</option>
+                                    <option value="On Hold" {% if item.status == "On Hold" %}selected{% endif %}>On Hold</option>
+                                    <option value="Dropped" {% if item.status == "Dropped" %}selected{% endif %}>Dropped</option>
+                                </select>
+                            </form>
+                        {% endif %}
+                    {% endif %}
+                    <p class="watchlist-status-text">Status: {{ item.status }}</p>
+                    {% if item.status == "Completed" %}
+                        <form method="POST" 
+                        {% if item.media_type == 'Movie' or item.media_type == 'Series' %}
+                            action="{{ url_for('update_media_watchlist_status', media_id=item.id) }}"
+                        {% else %}
+                        action="{{ url_for('update_watchlist_status', anime_id=item.id) }}"
+                        {% endif %}
+                            onclick="event.stopPropagation()">
+
+                            <button type="submit" name="status" value="Plan to Watch"
+                                    class="watchlist-status-buttons">
+                                Watch Again
+                            </button>
+                        </form>
+                    {% else %}
+                        <form method="POST" 
+                            {% if item.media_type == 'Movie' or item.media_type == 'Series' %}
+                                action="{{ url_for('finish_media_watchlist', media_id=item.id) }}"
+                            {% else %}
+                                action="{{ url_for('finish_watchlist', anime_id=item.id) }}"
+                            {% endif %}
+                            onclick="event.stopPropagation()">
+
+                            <button type="submit" class="remove-watchlist-button">
+                                Finish
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+{% endblock %}

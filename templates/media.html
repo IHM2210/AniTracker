@@ -1,0 +1,101 @@
+{% extends "layout.html" %}
+
+{% block content %}
+    <h1>Movies & Series</h1>
+    
+    <div class="library-controls">
+
+        <form method="GET" action="{{ url_for('media_list') }}" class="search-group">
+            <input
+                type="text"
+                name="search"
+                placeholder="Search media..."
+                value="{{ search }}"
+                autocomplete="off"
+            >
+            <button type="submit">Search</button>
+
+            <!-- Preserve sorting when searching -->
+            <input type="hidden" name="sort" value="{{ sort }}">
+        </form>
+
+        <a href="{{ url_for('add_media') }}" class="add-media-button">
+            + Add Media
+        </a>
+
+    </div>
+
+    <form method="GET" action="{{ url_for('media_list') }}" class="sort-form">
+
+        <div class="sort-group">
+            <label for="sort">Filter by</label>
+            <select name="sort" id="sort" class="sort-select" onchange="this.form.submit()">
+                <option value="All" {% if sort == "All" %}selected{% endif %}>All</option>
+                <option value="Movie" {% if sort == "Movie" %}selected{% endif %}>Movies</option>
+                <option value="Series" {% if sort == "Series" %}selected{% endif %}>Series</option>
+            </select>
+        </div>
+
+        <input type="hidden" name="search" value="{{ search }}">
+
+    </form>
+        
+    <div class ="media-grid">
+        {% for media in media %}
+            <div class="media-card"
+                data-url="{{ url_for('media_details', media_id=media.id) }}"
+                    onclick="window.location.href = this.dataset.url;">
+                <div class="media-image">
+                    <img src="{{ media.image_url }}" alt="{{ media.title }}">
+
+                    {% if media.score is not none %}
+                        {% if media.score >= 8 %}
+                            <span class="media-rating high-rating">{{ media.score }}</span>
+                        {% elif media.score >= 5 %}
+                            <span class="media-rating mid-rating">{{ media.score }}</span>
+                        {% else %}
+                            <span class="media-rating low-rating">{{ media.score }}</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="media-rating">Not rated</span>
+                    {% endif %}
+                </div>
+
+                <h2>{{ media.title }}</h2>
+
+                <p>{{ media.media_type }}</p>
+
+                {%if media.total_episodes is not none %}
+                    <p>Episodes: {{ media.total_episodes }}</p>
+                {% endif %}
+
+                {% if media.genres %}
+                    <p>Genres: {{ media.genres }}</p>
+                {% endif %}
+
+                <a href="{{ url_for('edit_media', media_id=media.id) }}" class="edit-button">
+                    ✎ Edit
+                </a>
+                
+                <form method="POST" action="{{ url_for('add_to_media_watchlist', media_id=media.id) }}">
+                
+                    <button type="submit" class="add-watchlist-button">
+                        + Add to Watchlist
+                    </button>
+                
+                </form>
+                
+                <form method="POST" action="{{ url_for('delete_media', media_id=media.id) }}"
+                    onsubmit="return confirm('Are you sure you want to delete this media?');">
+
+                    <button type="submit" class="delete-button">
+                        🗑 Delete
+                    </button>
+
+                </form>
+
+            </div>
+        {% endfor %}
+    
+    </div>
+{% endblock %}

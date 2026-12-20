@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>AniTracker</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    </head>
+    <body>
+        <nav>
+            <h2>AniTracker</h2>
+
+            <ul class = 'nav-items'>
+                <div class="hover-block" id="hover-block"></div>
+                <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                <li><a href="{{ url_for('anime_list') }}">Anime Library</a></li>
+                <li><a href="{{ url_for('media_list') }}">Movies & Series</a></li>
+                <li><a href="{{ url_for('manage_genres') }}">Genres</a></li>
+                <li><a href="{{ url_for('watchlist') }}">Watchlist</a></li>
+                <li><a href="{{ url_for('rankings') }}">Rankings</a></li>
+                <li><a href="{{ url_for('statistics') }}">Statistics</a></li>
+            </ul>
+        </nav>
+        <main>
+            {% block content %}
+
+            {% endblock %}
+        </main>
+
+        <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    </body>
+</html>

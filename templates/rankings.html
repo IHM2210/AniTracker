@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="rankings-header">
+    <h1 style="float:left">Rankings</h1>
+
+    <a href="{{ url_for('manage_rankings') }}" class="manage-rankings-button">
+        Manage Rankings
+    </a>
+</div>
+
+<h3 class="rankings-headings">Top Rated Anime</h3>
+<table class="rankings-table">
+    <thead>
+        <tr>
+            <th>Rank</th>
+            <th>Name</th>
+            <th>Rating</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for anime in anime %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ anime.title }}</td>
+                <td>{{ anime.score }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3 class="rankings-headings">Top Rated Media</h3>
+<table class="rankings-table">
+    <thead>
+        <tr>
+            <th>Rank</th>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Rating</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for media in media %}
+            <tr>    
+                <td>{{ loop.index }}</td>
+                <td>{{ media.title }}</td>
+                <td>{{ media.media_type }}</td>
+                <td>{{ media.score }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3 class="rankings-headings">Overall Top Rated</h3>
+<table class="rankings-table">
+    <thead>
+        <tr>
+            <th>Rank</th>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Rating</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in overall %}
+            <tr>    
+                <td>{{ loop.index }}</td>
+                <td>{{ item.title }}</td>
+                <td>{{ item.category }}</td>
+                <td>{{ item.score }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+
+{% endblock %}

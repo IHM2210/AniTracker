@@ -1,0 +1,41 @@
+{}{% extends "layout.html" %}
+
+{% block content %}
+    <h1>Manage Genres</h1>
+    <h2>Add New Genre</h2>
+    <form method="POST" action="{{ url_for('manage_genres') }}" class="genre-form">
+        <div class="form-group">
+            <label for="new_genre">Genre Name:</label>
+            <input type="text" id="new_genre" name="new_genre" autocomplete="off" required>
+        </div>
+        <div id="form-submit">
+            <input type="submit" value="Add Genre">
+        </div>
+    </form>
+    <h2>Existing Genres</h2>
+    <form method="GET" action="{{ url_for('manage_genres') }}" class="genre-search-group">
+        <input
+            type="text"
+            name="search"
+            placeholder="Search genres..."
+            value="{{ search }}"
+            autocomplete="off"
+        >
+        <button type="submit">Search</button>
+    </form>
+    {% if genres %}
+        <ul class="genre-list">
+            {% for genre in genres %}
+                <li class="genre-item">
+                    {{ genre.name }}
+                    <form method="POST" action="{{ url_for('delete_genre', genre_id=genre.id) }}" class="delete-genre-form"
+                    onsubmit="return confirm('Are you sure you want to delete {{ genre.name }}?');">
+                        <input type="submit" value="Delete" class="delete-genre-button">
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No genres available.</p>
+    {% endif %}
+{% endblock %}

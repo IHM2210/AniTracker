@@ -1,0 +1,73 @@
+{% extends "layout.html" %}
+
+{% block content %}
+    <div class="rankings-header">
+        <h1>Manage Rankings</h1>
+
+        <a href="{{ url_for('rankings') }}" class="manage-rankings-button">
+            ← Back to Rankings
+        </a>
+    </div>
+
+    <h2 class="rankings-headings">Anime Rankings</h2>
+    <form method="POST" action="{{ url_for('update_anime_priorities') }}" class="rankings-form">
+        <table class="rankings-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Current Priority</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for anime in anime %}
+                    <tr>
+                        <td>{{ anime.title }}</td>
+                        <td>
+                            <input
+                                type="number"
+                                name="priority_{{ anime.id }}"
+                                value="{{ anime.ranking_priority if anime.ranking_priority is not none else '' }}"
+                                min="1"
+                                step="1"
+                            >
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <button type="submit">Save Changes</button>
+        
+    </form>
+
+    <h2>Media Rankings</h2>
+    <form method="POST" action="{{ url_for('update_media_priorities') }}" class="rankings-form">
+        <table class="rankings-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Current Priority</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for media in media %}
+                    <tr>
+                        <td>{{ media.title }}</td>
+                        <td>
+                            <input
+                                type="number"
+                                name="priority_{{ media.id }}"
+                                value="{{ media.ranking_priority if media.ranking_priority is not none else '' }}"
+                                min="1"
+                                step="1"
+                            >
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <button type="submit">Save Changes</button>
+
+    </form>
+{% endblock %}
