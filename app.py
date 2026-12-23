@@ -1,5 +1,6 @@
 """My CS50 Final Project: AniTracker
-AI used: VScode built in copilot, as well as ChatGPT"""
+AI used: VScode built in copilot, as well as ChatGPT
+Built By Iain MacDougall"""
 
 from multiprocessing.dummy import connection
 from re import search
